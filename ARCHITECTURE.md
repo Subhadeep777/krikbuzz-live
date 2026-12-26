@@ -103,3 +103,20 @@ should use reviewed database migrations.
 Local 50-client testing demonstrated reliable delivery, but
 public-network latency and long-duration scalability remain
 to be verified.
+## Final Deployment Architecture
+
+Railway hosts one Spring Boot instance with persistent MySQL.
+New balls store a pre-persist epoch timestamp for delivery measurement.
+The health endpoint exposes a server clock header for calibration.
+
+The frontend displays live matches first and initially renders four
+match cards, preserving access to historical rounds.
+
+The PWA caches public offline resources and saves scorecard snapshots.
+Voice recognition submits transcribed questions to the existing assistant.
+
+At 100,000 fans, socket fanout, memory, database queries and network
+bandwidth become scaling concerns. Future work includes Redis pub/sub,
+multiple gateways, slow-client isolation and distributed scheduling.
+Persistent sequence-based replay must remain available.
+

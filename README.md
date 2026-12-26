@@ -188,3 +188,28 @@ distributed deployment and public-network performance require
 additional validation.
 
 See ARCHITECTURE.md and AI_USAGE.md.
+## Live Deployment
+
+https://krikbuzz-live-production-5e2d3916.up.railway.app/
+
+The application runs on Railway using Spring Boot and persistent MySQL.
+
+## Evaluator Guide
+
+- Open the Live matches filter to watch the continuously simulated demo.
+- Public scorecards and the AI match assistant require no login.
+- Sign up for a FAN account to test predictions and chat.
+- Administrator credentials are kept private.
+- Voice questions and offline scorecard PWA are implemented and verified.
+- Use Show more matches to browse older completed rounds.
+
+## Cloud Testing
+
+Run `java tools/KrikbuzzTimestampLatencyTest.java` from the project root.
+
+See [TEST_RESULTS.md](TEST_RESULTS.md) for observed results.
+
+Strict one-second latency remains inconclusive. Redis multi-instance
+scaling, AI innings summaries and background wicket push notifications
+are future improvements.
+

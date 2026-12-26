@@ -271,12 +271,126 @@ function syncMatchCard() {
    RENDER MATCH CARDS
 ========================================== */
 
+
+const MATCH_PAGE_SIZE = 4;
+
+let matchPageLimit = MATCH_PAGE_SIZE;
+let matchPageFilter = null;
+
+function renderMatchHistoryControls(total, shown) {
+
+    const list = $("matchList");
+
+    let controls = $("matchHistoryControls");
+
+    if (!controls) {
+
+        controls = document.createElement("div");
+
+        controls.id = "matchHistoryControls";
+
+        controls.style.cssText =
+            "display:flex;align-items:center;justify-content:center;" +
+            "flex-wrap:wrap;gap:12px;margin:20px 0 28px;";
+
+        const count = document.createElement("span");
+
+        count.id = "matchHistoryCount";
+
+        count.setAttribute("aria-live", "polite");
+
+        count.style.fontSize = "14px";
+        count.style.color = "#64748b";
+
+        const more = document.createElement("button");
+
+        more.id = "showMoreMatches";
+        more.type = "button";
+        more.className = "btn btn-primary";
+        more.textContent = "Show more matches";
+
+        more.setAttribute("aria-controls", "matchList");
+
+        more.addEventListener("click", () => {
+
+            matchPageLimit += MATCH_PAGE_SIZE;
+
+            renderMatches();
+        });
+
+        const less = document.createElement("button");
+
+        less.id = "showFewerMatches";
+        less.type = "button";
+        less.className = "btn";
+        less.textContent = "Show fewer";
+
+        less.addEventListener("click", () => {
+
+            matchPageLimit = MATCH_PAGE_SIZE;
+
+            renderMatches();
+        });
+
+        controls.append(count, more, less);
+
+        list.insertAdjacentElement("afterend", controls);
+    }
+
+    $("matchHistoryCount").textContent =
+        "Showing " + shown + " of " + total + " matches";
+
+    $("showMoreMatches").style.display =
+        shown < total ? "" : "none";
+
+    $("showFewerMatches").style.display =
+        shown > MATCH_PAGE_SIZE ? "" : "none";
+
+    controls.style.display =
+        total > MATCH_PAGE_SIZE ? "flex" : "none";
+}
+
 function renderMatches() {
 
-    const matches = state.matches.filter(match =>
+    if (matchPageFilter !== state.filter) {
+
+        matchPageFilter = state.filter;
+
+        matchPageLimit = MATCH_PAGE_SIZE;
+    }
+
+    const priority = {
+        LIVE: 0,
+        UPCOMING: 1,
+        COMPLETED: 2
+    };
+
+    const filtered = state.matches.filter(match =>
+
         state.filter === "ALL" ||
         match.status === state.filter
+
+    ).sort((a, b) => {
+
+        const statusDifference =
+            (priority[a.status] ?? 3) -
+            (priority[b.status] ?? 3);
+
+        if (statusDifference !== 0) {
+            return statusDifference;
+        }
+
+        return (Number(b.id) || 0) -
+               (Number(a.id) || 0);
+    });
+
+    const matches = filtered.slice(0, matchPageLimit);
+
+    renderMatchHistoryControls(
+        filtered.length,
+        matches.length
     );
+
 
     const html = matches.map(match => {
 

@@ -49,3 +49,14 @@ AI moderation may make mistakes. Provider availability and quota
 limits can trigger fallback.
 
 Public deployment verification is pending.
+
+## Deployed AI Verification
+
+Cloud tests observed an LLM_ROUTED assistant response.
+977 commentary records contained 976 AI_TEMPLATE and 1 LLM_SELECTED.
+No fresh external LLM request is required for every delivery.
+
+ChatGPT assisted with code, troubleshooting, tests, deployment,
+voice recognition, PWA integration and final documentation.
+The developer integrated and executed the checks.
+
