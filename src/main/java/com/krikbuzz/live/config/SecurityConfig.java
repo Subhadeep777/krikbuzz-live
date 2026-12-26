@@ -102,6 +102,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/index.html",
+                                "/manifest.webmanifest",
+                                "/sw.js",
+                                "/offline-scorecard.html",
                                 "/login.html",
                                 "/admin.html",
                                 "/websocket-test.html",

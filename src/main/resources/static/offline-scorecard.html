@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Krikbuzz Live - Saved Scorecard</title>
+
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: #f1f5f4;
+        color: #142d25;
+        font-family: Arial, sans-serif;
+    }
+
+    header {
+        padding: 20px 6%;
+        background: #087f5b;
+        color: white;
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    main {
+        max-width: 1000px;
+        margin: 28px auto;
+        padding: 0 16px;
+    }
+
+    .notice {
+        background: #fff1cc;
+        border: 1px solid #e8ca75;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        padding: 20px;
+        margin: 18px 0;
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 4px 14px #00000008;
+    }
+
+    .score {
+        color: #087f5b;
+        font-size: 36px;
+        font-weight: bold;
+    }
+
+    .scroll {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: left;
+    }
+
+    th, td {
+        padding: 12px;
+        border-bottom: 1px solid #e2e8e5;
+        white-space: nowrap;
+    }
+
+    th {
+        background: #eff6f3;
+    }
+
+    a {
+        display: inline-block;
+        background: #087f5b;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        padding: 12px 20px;
+    }
+</style>
+</head>
+
+<body>
+<header>Krikbuzz Live</header>
+
+<main>
+
+    <div class="notice">
+        <strong>Saved Scorecard - Not Live</strong>
+        <p id="savedTime">Loading saved scorecard...</p>
+    </div>
+
+    <h1 id="title">Offline Scorecard</h1>
+
+    <p id="details"></p>
+
+    <div id="content"></div>
+
+    <a href="/">Return to Live Matches</a>
+
+</main>
+
+<script>
+"use strict";
+
+const key = "krikbuzz_offline_scorecard";
+
+function add(parent, tag, value, className) {
+
+    const element = document.createElement(tag);
+
+    element.textContent = value ?? "-";
+
+    if (className) element.className = className;
+
+    parent.appendChild(element);
+
+    return element;
+}
+
+function makeTable(parent, headers, rows) {
+
+    if (!rows.length) {
+        add(parent, "p", "No data available.");
+        return;
+    }
+
+    const wrapper = add(parent, "div", "", "scroll");
+    const table = add(wrapper, "table", "");
+    const head = add(table, "thead", "");
+    const headerRow = add(head, "tr", "");
+
+    headers.forEach(h => add(headerRow, "th", h));
+
+    const body = add(table, "tbody", "");
+
+    rows.forEach(row => {
+        const tr = add(body, "tr", "");
+        row.forEach(value => add(tr, "td", value));
+    });
+}
+
+try {
+    const scorecard = JSON.parse(
+        localStorage.getItem(key) || "null"
+    );
+
+    if (!scorecard) {
+        document.getElementById("savedTime").textContent =
+            "Open a match online before using offline mode.";
+    } else {
+
+        document.getElementById("savedTime").textContent =
+            "Last saved: " +
+            new Date(scorecard.savedAt).toLocaleString();
+
+        document.getElementById("title").textContent =
+            scorecard.title;
+
+        document.getElementById("details").textContent =
+            [scorecard.venue, scorecard.status, scorecard.result]
+                .filter(Boolean).join(" | ");
+
+        const content = document.getElementById("content");
+
+        scorecard.innings.forEach(innings => {
+
+            const card = add(content, "section", "", "card");
+
+            add(card, "h2", innings.team);
+            add(card, "div", innings.score, "score");
+            add(card, "p", "Overs: " + (innings.overs ?? "0.0"));
+            add(card, "p", "Extras: " + (innings.extras ?? 0));
+
+            add(card, "h3", "Batting");
+
+            makeTable(
+                card,
+                ["Batter", "R", "B", "4s", "6s", "SR", "Status"],
+                innings.batting.map(p => [
+                    p.player, p.runs, p.balls, p.fours,
+                    p.sixes, p.strikeRate, p.dismissal
+                ])
+            );
+
+            add(card, "h3", "Bowling");
+
+            makeTable(
+                card,
+                ["Bowler", "O", "M", "R", "W", "ECO"],
+                innings.bowling.map(p => [
+                    p.player, p.overs, p.maidens,
+                    p.runs, p.wickets, p.economy
+                ])
+            );
+        });
+    }
+
+} catch (error) {
+    document.getElementById("savedTime").textContent =
+        "Saved scorecard is unavailable.";
+}
+</script>
+</body>
+</html>
