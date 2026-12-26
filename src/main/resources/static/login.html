@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Krikbuzz Live</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            background: linear-gradient(
+                    135deg, #064e3b, #087f5b, #10b981
+            );
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #087f5b;
+            border-radius: 16px;
+            font-size: 32px;
+        }
+
+        .brand h1 {
+            color: #087f5b;
+            font-size: 28px;
+        }
+
+        .brand p {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .login-heading {
+            font-size: 24px;
+            color: #17252e;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: #087f5b;
+            box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.12);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #087f5b;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background: #087f5b;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .login-button:hover {
+            background: #065f46;
+        }
+
+        .login-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            display: block;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .message.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            color: #087f5b;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 22px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 25px;
+            padding-top: 18px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="brand">
+
+        <div class="brand-icon">🏏</div>
+
+        <h1>KRiKBUZZ LIVE</h1>
+
+        <p>Every ball. Every moment.</p>
+
+    </div>
+
+    <h2 class="login-heading">Welcome back</h2>
+
+    <p class="subtitle">
+        Sign in to your Krikbuzz account
+    </p>
+
+    <div id="message"
+         class="message"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <form id="loginForm">
+
+        <div class="form-group">
+
+            <label for="email">Email address</label>
+
+            <input type="email"
+                   id="email"
+                   placeholder="Enter your email"
+                   autocomplete="username"
+                   maxlength="255"
+                   required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+
+                <input type="password"
+                       id="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       maxlength="72"
+                       required>
+
+                <button type="button"
+                        id="togglePassword"
+                        class="toggle-password">
+                    Show
+                </button>
+
+            </div>
+
+        </div>
+
+        <button type="submit"
+                id="loginButton"
+                class="login-button">
+            Sign In
+        </button>
+
+    </form>
+
+    <a href="/" class="back-link">
+        ← Back to live scores
+    </a>
+
+    <div class="footer">
+
+        Secure authentication powered by Spring Security
+
+        <br>
+
+        Krikbuzz Live © 2026
+
+    </div>
+
+</div>
+
+<script>
+
+    const loginForm =
+        document.getElementById("loginForm");
+
+    const loginButton =
+        document.getElementById("loginButton");
+
+    const passwordInput =
+        document.getElementById("password");
+
+    const togglePassword =
+        document.getElementById("togglePassword");
+
+    const messageBox =
+        document.getElementById("message");
+
+
+    // Show or hide password
+
+    togglePassword.addEventListener("click", function () {
+
+        const isHidden =
+            passwordInput.type === "password";
+
+        passwordInput.type =
+            isHidden ? "text" : "password";
+
+        togglePassword.textContent =
+            isHidden ? "Hide" : "Show";
+
+    });
+
+
+    // Display success or error messages
+
+    function showMessage(message, type) {
+
+        messageBox.textContent = message;
+
+        messageBox.className = "message " + type;
+
+    }
+
+
+    // Login API integration
+
+    loginForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const email =
+            document.getElementById("email").value.trim();
+
+        const password = passwordInput.value;
+
+        loginButton.disabled = true;
+
+        loginButton.textContent = "Signing in...";
+
+        messageBox.className = "message";
+
+        try {
+
+            const response = await fetch("/api/auth/login", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Login failed"
+                );
+
+            }
+
+            if (!data.token || !data.user ||
+                !["ADMIN", "FAN"].includes(data.user.role)) {
+
+                throw new Error("Invalid login response");
+
+            }
+
+
+            // Store authentication for the current browser tab
+
+            sessionStorage.setItem(
+                "krikbuzz_token",
+                data.token
+            );
+
+            sessionStorage.setItem(
+                "krikbuzz_user",
+                JSON.stringify(data.user)
+            );
+
+
+            showMessage(
+                "Login successful! Redirecting...",
+                "success"
+            );
+
+
+            // Redirect based on user role
+
+            setTimeout(function () {
+
+                if (data.user.role === "ADMIN") {
+
+                    window.location.href = "/admin.html";
+
+                } else {
+
+                    window.location.href = "/";
+
+                }
+
+            }, 700);
+
+        } catch (error) {
+
+            showMessage(
+                error.message || "Unable to connect to server",
+                "error"
+            );
+
+            loginButton.disabled = false;
+
+            loginButton.textContent = "Sign In";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

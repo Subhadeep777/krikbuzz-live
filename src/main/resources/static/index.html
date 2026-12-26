@@ -1,0 +1,1173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Krikbuzz Live - Real-time cricket scores,
+          commentary, fan predictions and match insights.">
+
+    <title>Krikbuzz Live | Cricket Match Centre</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <script defer
+            src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js">
+    </script>
+
+    <script defer
+            src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js">
+    </script>
+
+    <script defer src="/js/app.js"></script>
+    <script defer src="/js/replay.js"></script>
+
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header class="header">
+
+    <div class="header-container">
+
+        <a href="/index.html" class="brand">
+
+            <span class="brand-icon">🏏</span>
+
+            <span>
+                Krikbuzz<span class="brand-live">Live</span>
+            </span>
+
+        </a>
+
+        <nav class="navigation"
+             aria-label="Main navigation">
+
+            <a href="#matches"
+               class="nav-link active">
+                Matches
+            </a>
+
+            <a href="#scorecard"
+               class="nav-link">
+                Scorecard
+            </a>
+
+            <a href="#predictions"
+               class="nav-link">
+                Predictions
+            </a>
+
+            <a href="#leaderboard"
+               class="nav-link">
+                Leaderboard
+            </a>
+
+        </nav>
+
+        <div class="header-actions">
+
+            <span class="connection-status"
+                  id="connectionStatus"
+                  role="status">
+
+                <span class="status-dot"></span>
+
+                Connecting
+
+            </span>
+
+            <button id="loginBtn"
+                    class="btn btn-outline">
+                Login
+            </button>
+
+            <button id="signupBtn"
+                    class="btn btn-primary">
+                Sign Up
+            </button>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="hero-label">
+            THE ULTIMATE CRICKET EXPERIENCE
+        </span>
+
+        <h1>Every Ball. Every Moment.</h1>
+
+        <p>
+            Live cricket scores, instant commentary,
+            fan predictions and intelligent match insights.
+        </p>
+
+        <a href="#matches"
+           class="btn btn-primary">
+
+            Explore Matches
+
+        </a>
+
+    </div>
+
+    <div class="hero-decoration"
+         aria-hidden="true">
+
+        🏏
+
+    </div>
+
+</section>
+
+<!-- ================= MAIN ================= -->
+
+<main class="main-container">
+
+    <!-- ================= MATCH LIST ================= -->
+
+    <section id="matches"
+             class="matches-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>Cricket Matches</h2>
+
+                <p>
+                    Follow your favourite teams in real time.
+                </p>
+
+            </div>
+
+            <button id="refreshMatches"
+                    class="btn btn-outline">
+
+                ↻ Refresh
+
+            </button>
+
+        </div>
+
+        <!-- MATCH FILTERS -->
+
+        <div class="match-filters"
+             aria-label="Filter matches">
+
+            <button class="filter-btn active"
+                    data-status="ALL"
+                    aria-pressed="true">
+
+                All Matches
+
+            </button>
+
+            <button class="filter-btn"
+                    data-status="LIVE"
+                    aria-pressed="false">
+
+                Live
+
+            </button>
+
+            <button class="filter-btn"
+                    data-status="UPCOMING"
+                    aria-pressed="false">
+
+                Upcoming
+
+            </button>
+
+            <button class="filter-btn"
+                    data-status="COMPLETED"
+                    aria-pressed="false">
+
+                Completed
+
+            </button>
+
+        </div>
+
+        <div id="matchList"
+             class="match-grid"
+             aria-live="polite">
+
+            <div class="loading-state">
+
+                Loading matches...
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ================= MATCH CENTRE ================= -->
+
+    <section id="matchCentre"
+             class="match-centre"
+             hidden>
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2 id="matchTitle">
+                    Match Centre
+                </h2>
+
+                <p id="matchVenue"></p>
+
+            </div>
+
+            <span id="matchStatus"
+                  class="match-status">
+
+                --
+
+            </span>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- ================= LEFT DASHBOARD ================= -->
+
+            <div class="dashboard-main">
+
+                <!-- ================= LIVE SCOREBOARD ================= -->
+
+                <article class="panel scoreboard">
+
+                    <div class="panel-heading">
+
+                        <h3>Live Score</h3>
+
+                        <span id="matchFormat"></span>
+
+                    </div>
+
+                    <div class="team-score">
+
+                        <div>
+
+                            <h3 id="battingTeam">
+                                --
+                            </h3>
+
+                            <div id="liveScore"
+                                 class="score-value"
+                                 aria-live="polite">
+
+                                0/0
+
+                            </div>
+
+                            <p>
+
+                                Overs:
+
+                                <span id="liveOvers">
+                                    0.0
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                        <div class="run-rate">
+
+                            <span>
+                                Current Run Rate
+                            </span>
+
+                            <strong id="currentRunRate">
+                                0.00
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- INNINGS SUMMARY -->
+
+                    <div id="inningsSummary"
+                         class="innings-summary">
+                    </div>
+
+                    <!-- MATCH RESULT -->
+
+                    <div id="matchResult"
+                         class="match-result"
+                         role="status">
+                    </div>
+
+                    <!-- CHASE INFORMATION -->
+
+                    <div id="chaseInfo"
+                         class="chase-info"
+                         hidden>
+
+                        <div>
+
+                            <span>Target</span>
+
+                            <strong id="target">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Runs Required</span>
+
+                            <strong id="runsRequired">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Balls Remaining</span>
+
+                            <strong id="ballsRemaining">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Required Run Rate</span>
+
+                            <strong id="requiredRunRate">
+                                0.00
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RECENT DELIVERIES -->
+
+                    <div class="recent-deliveries">
+
+                        <h4>Recent Deliveries</h4>
+
+                        <div id="recentBalls"
+                             class="ball-list">
+
+                            Waiting for deliveries...
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- ================= SCORECARD ================= -->
+
+                <article id="scorecard"
+                         class="panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Scorecard</h3>
+
+                    </div>
+
+                    <div id="inningsTabs"
+                         class="innings-tabs">
+                    </div>
+
+                    <!-- BATTING SCORECARD -->
+
+                    <h4 class="table-title">
+                        Batting
+                    </h4>
+
+                    <div class="table-wrapper">
+
+                        <table class="score-table">
+
+                            <thead>
+
+                            <tr>
+
+                                <th scope="col">Batter</th>
+                                <th scope="col">R</th>
+                                <th scope="col">B</th>
+                                <th scope="col">4s</th>
+                                <th scope="col">6s</th>
+                                <th scope="col">SR</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="battingTable">
+
+                            <tr>
+
+                                <td colspan="6">
+
+                                    No batting data yet.
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <!-- EXTRAS -->
+
+                    <div id="extrasInfo"
+                         class="extras-info">
+
+                        Extras: 0
+
+                    </div>
+
+                    <!-- BOWLING SCORECARD -->
+
+                    <h4 class="table-title">
+                        Bowling
+                    </h4>
+
+                    <div class="table-wrapper">
+
+                        <table class="score-table">
+
+                            <thead>
+
+                            <tr>
+
+                                <th scope="col">Bowler</th>
+                                <th scope="col">O</th>
+                                <th scope="col">M</th>
+                                <th scope="col">R</th>
+                                <th scope="col">W</th>
+                                <th scope="col">ECO</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="bowlingTable">
+
+                            <tr>
+
+                                <td colspan="6">
+
+                                    No bowling data yet.
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
+
+                <!-- ================= COMMENTARY ================= -->
+
+                <article class="panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Ball-by-Ball Commentary</h3>
+
+                        <span class="live-indicator">
+                            LIVE FEED
+                        </span>
+
+                    </div>
+
+                    <div id="latestCommentary"
+                         class="latest-commentary"
+                         role="status">
+
+                        Waiting for first delivery...
+
+                    </div>
+
+                    <div id="commentaryFeed"
+                         class="commentary-feed"
+                         role="log"
+                         aria-label="Ball-by-ball commentary">
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- ================= RIGHT SIDEBAR ================= -->
+
+            <aside class="dashboard-sidebar">
+
+                <!-- ================= MATCH ASSISTANT ================= -->
+
+                <article class="panel ai-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>✦ Ask the Match</h3>
+
+                        <span class="ai-label">
+                            Assistant
+                        </span>
+
+                    </div>
+
+                    <p>
+
+                        Ask questions about this match and
+                        get answers based on match statistics.
+
+                    </p>
+
+                    <div class="suggested-questions">
+
+                        <button type="button"
+                                class="question-chip"
+                                data-question="Who is the top scorer?">
+
+                            Who is the top scorer?
+
+                        </button>
+
+                        <button type="button"
+                                class="question-chip"
+                                data-question="Who has taken the most wickets?">
+
+                            Best bowler?
+
+                        </button>
+
+                        <button type="button"
+                                class="question-chip"
+                                data-question="What is the current run rate?">
+
+                            Current run rate?
+
+                        </button>
+
+                    </div>
+
+                    <div id="aiAnswer"
+                         class="ai-answer"
+                         aria-live="polite">
+
+                        Ask me anything about this match.
+
+                    </div>
+
+                    <form id="askForm"
+                          class="input-form">
+
+                        <input type="text"
+                               id="questionInput"
+                               aria-label="Ask a match question"
+                               placeholder="Ask about the match..."
+                               maxlength="300"
+                               required>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            Ask
+
+                        </button>
+
+                    </form>
+
+                </article>
+
+                <!-- ================= PREDICTIONS ================= -->
+
+                <article id="predictions"
+                         class="panel prediction-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Predict the Next Over</h3>
+
+                        <span id="predictionStatus"
+                              class="prediction-status">
+
+                            Waiting
+
+                        </span>
+
+                    </div>
+
+                    <p id="predictionInfo"
+                       aria-live="polite">
+
+                        Select a live match to start predicting.
+
+                    </p>
+
+                    <!-- PREDICTION TARGET -->
+
+                    <div id="predictionTarget"
+                         class="prediction-target"
+                         hidden>
+
+                        <div>
+
+                            <span>Innings</span>
+
+                            <strong id="predictionInnings">
+                                --
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Target Over</span>
+
+                            <strong id="predictionOver">
+                                --
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PREDICTION OPTIONS -->
+
+                    <div class="prediction-options">
+
+                        <button type="button"
+                                class="prediction-btn"
+                                data-bucket="LOW"
+                                aria-pressed="false"
+                                disabled>
+
+                            <strong>0–5</strong>
+
+                            <span>Runs</span>
+
+                        </button>
+
+                        <button type="button"
+                                class="prediction-btn"
+                                data-bucket="MEDIUM"
+                                aria-pressed="false"
+                                disabled>
+
+                            <strong>6–10</strong>
+
+                            <span>Runs</span>
+
+                        </button>
+
+                        <button type="button"
+                                class="prediction-btn"
+                                data-bucket="HIGH"
+                                aria-pressed="false"
+                                disabled>
+
+                            <strong>11+</strong>
+
+                            <span>Runs</span>
+
+                        </button>
+
+                    </div>
+
+                    <!-- SUBMIT PREDICTION -->
+
+                    <button type="button"
+                            id="submitPrediction"
+                            class="btn btn-primary full-width"
+                            disabled>
+
+                        Submit Prediction
+
+                    </button>
+
+                    <p id="predictionMessage"
+                       role="status"
+                       aria-live="polite">
+
+                    </p>
+
+                    <!-- PREDICTION REWARD RULES -->
+
+                    <div class="prediction-rules">
+
+                        <div class="reward-item">
+
+                            <span>Correct</span>
+
+                            <strong class="reward-correct">
+                                +10
+                            </strong>
+
+                        </div>
+
+                        <div class="reward-item">
+
+                            <span>Adjacent</span>
+
+                            <strong class="reward-adjacent">
+                                +3
+                            </strong>
+
+                        </div>
+
+                        <div class="reward-item">
+
+                            <span>Incorrect</span>
+
+                            <strong class="reward-incorrect">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- MY PREDICTION HISTORY -->
+
+                    <div class="prediction-history">
+
+                        <div class="prediction-history-heading">
+
+                            <h4>My Predictions</h4>
+
+                            <div class="prediction-points">
+
+                                <strong id="myPredictionPoints">
+                                    --
+                                </strong>
+
+                                <span>Points</span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- LOGIN REQUIRED -->
+
+                        <div id="predictionLoginNotice"
+                             class="prediction-login-notice">
+
+                            <p>
+
+                                Log in to submit predictions and
+                                track your performance.
+
+                            </p>
+
+                            <button type="button"
+                                    id="predictionLoginBtn"
+                                    class="btn btn-outline full-width">
+
+                                Login to Predict
+
+                            </button>
+
+                        </div>
+
+                        <!-- AUTHENTICATED PREDICTION HISTORY -->
+
+                        <div id="predictionHistoryContent"
+                             hidden>
+
+                            <!-- PERSONAL STATISTICS -->
+
+                            <div class="prediction-stats">
+
+                                <div>
+
+                                    <strong id="myTotalPredictions">
+                                        0
+                                    </strong>
+
+                                    <span>Submitted</span>
+
+                                </div>
+
+                                <div>
+
+                                    <strong id="myCorrectPredictions">
+                                        0
+                                    </strong>
+
+                                    <span>Correct</span>
+
+                                </div>
+
+                                <div>
+
+                                    <strong id="myPredictionAccuracy">
+                                        0%
+                                    </strong>
+
+                                    <span>Accuracy</span>
+
+                                </div>
+
+                            </div>
+
+                            <!-- PREDICTION HISTORY LIST -->
+
+                            <div id="myPredictionHistory"
+                                 class="prediction-history-list"
+                                 aria-live="polite">
+
+                                <div class="empty-state">
+
+                                    No predictions submitted yet.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- ================= LEADERBOARD ================= -->
+
+                <article id="leaderboard"
+                         class="panel">
+
+                    <div class="panel-heading">
+
+                        <h3>🏆 Leaderboard</h3>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="score-table">
+
+                            <thead>
+
+                            <tr>
+
+                                <th scope="col">Rank</th>
+
+                                <th scope="col">Fan</th>
+
+                                <th scope="col">Points</th>
+
+                            </tr>
+
+                            </thead>
+
+                            <tbody id="leaderboardTable">
+
+                            <tr>
+
+                                <td colspan="3">
+
+                                    No predictions yet.
+
+                                </td>
+
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
+
+                <!-- ================= FAN CHAT ================= -->
+
+                <article class="panel chat-panel">
+
+                    <div class="panel-heading">
+
+                        <h3>Fan Chat</h3>
+
+                    </div>
+
+                    <div id="chatMessages"
+                         class="chat-messages"
+                         role="log"
+                         aria-label="Fan chat messages">
+
+                        <p class="empty-state">
+
+                            Join the conversation.
+
+                        </p>
+
+                    </div>
+
+                    <form id="chatForm"
+                          class="input-form">
+
+                        <input type="text"
+                               id="chatInput"
+                               aria-label="Chat message"
+                               placeholder="Write a message..."
+                               maxlength="300"
+                               required>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            Send
+
+                        </button>
+
+                    </form>
+
+                    <small>
+
+                        Keep the conversation respectful.
+
+                    </small>
+
+                    <p id="chatError"
+                       role="alert">
+                    </p>
+
+                </article>
+
+            </aside>
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- ================= LOGIN MODAL ================= -->
+
+<dialog id="loginModal"
+        class="auth-modal">
+
+    <button type="button"
+            class="close-modal"
+            data-close="loginModal"
+            aria-label="Close login">
+
+        &times;
+
+    </button>
+
+    <h2>Welcome Back</h2>
+
+    <p>
+
+        Login to your Krikbuzz Live account.
+
+    </p>
+
+    <form id="loginForm">
+
+        <label for="loginEmail">
+
+            Email Address
+
+        </label>
+
+        <input type="email"
+               id="loginEmail"
+               placeholder="Enter your email"
+               autocomplete="email"
+               maxlength="255"
+               required>
+
+        <label for="loginPassword">
+
+            Password
+
+        </label>
+
+        <input type="password"
+               id="loginPassword"
+               placeholder="Enter your password"
+               autocomplete="current-password"
+               maxlength="72"
+               required>
+
+        <button type="submit"
+                class="btn btn-primary full-width">
+
+            Login
+
+        </button>
+
+        <p id="loginError"
+           role="alert">
+        </p>
+
+    </form>
+
+</dialog>
+
+<!-- ================= SIGNUP MODAL ================= -->
+
+<dialog id="signupModal"
+        class="auth-modal">
+
+    <button type="button"
+            class="close-modal"
+            data-close="signupModal"
+            aria-label="Close registration">
+
+        &times;
+
+    </button>
+
+    <h2>Create Account</h2>
+
+    <p>
+
+        Become a part of the cricket community.
+
+    </p>
+
+    <form id="signupForm">
+
+        <label for="signupName">
+
+            Full Name
+
+        </label>
+
+        <input type="text"
+               id="signupName"
+               placeholder="Enter your name"
+               autocomplete="name"
+               maxlength="100"
+               required>
+
+        <label for="signupEmail">
+
+            Email Address
+
+        </label>
+
+        <input type="email"
+               id="signupEmail"
+               placeholder="Enter your email"
+               autocomplete="email"
+               maxlength="255"
+               required>
+
+        <label for="signupPassword">
+
+            Password
+
+        </label>
+
+        <input type="password"
+               id="signupPassword"
+               placeholder="Create a password"
+               autocomplete="new-password"
+               minlength="8"
+               maxlength="72"
+               required>
+
+        <button type="submit"
+                class="btn btn-primary full-width">
+
+            Create Account
+
+        </button>
+
+        <p id="signupError"
+           role="alert">
+        </p>
+
+    </form>
+
+</dialog>
+
+<!-- ================= TOAST NOTIFICATION ================= -->
+
+<div id="toast"
+     class="toast"
+     role="status"
+     hidden>
+
+</div>
+
+<!-- ================= FOOTER ================= -->
+
+<footer class="footer">
+
+    <div class="footer-content">
+
+        <div>
+
+            <h3>🏏 Krikbuzz Live</h3>
+
+            <p>
+
+                Cricket. Community. Intelligent Match Insights.
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <p>
+
+                Built with Java &amp; Spring Boot
+
+            </p>
+
+            <p>
+
+                India AI Open 2026
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+        &copy; 2026 Krikbuzz Live. All rights reserved.
+
+    </div>
+
+</footer>
+
+</body>
+</html>

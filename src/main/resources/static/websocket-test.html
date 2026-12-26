@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Krikbuzz - WebSocket Test</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            color: #222;
+        }
+
+        header {
+            background: #087f5b;
+            color: white;
+            padding: 22px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #00000012;
+        }
+
+        input {
+            padding: 12px;
+            width: 100px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #087f5b;
+            margin: 5px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .disconnect {
+            background: #dc3545;
+        }
+
+        #connectionStatus {
+            font-weight: bold;
+            color: #dc3545;
+        }
+
+        #score {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        #matchStatus {
+            color: #087f5b;
+            font-weight: bold;
+        }
+
+        #recentBalls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .ball {
+            min-width: 42px;
+            height: 42px;
+            padding: 5px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .six {
+            background: #087f5b;
+            color: white;
+        }
+
+        .four {
+            background: #1971c2;
+            color: white;
+        }
+
+        .wicket {
+            background: #dc3545;
+            color: white;
+        }
+
+        #commentary {
+            line-height: 1.6;
+            color: #555;
+        }
+
+        pre {
+            background: #18212b;
+            color: #8ce99a;
+            padding: 20px;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 350px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>KRiKBUZZ LIVE</h1>
+    <p>Real-Time WebSocket Testing Dashboard</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>WebSocket Connection</h2>
+
+        <label for="matchId">Match ID:</label>
+
+        <input type="number"
+               id="matchId"
+               value="2"
+               min="1">
+
+        <button id="connectBtn" onclick="connect()">
+            Connect
+        </button>
+
+        <button id="disconnectBtn"
+                class="disconnect"
+                onclick="disconnect()"
+                disabled>
+            Disconnect
+        </button>
+
+        <p>
+            Connection:
+            <span id="connectionStatus">
+                DISCONNECTED
+            </span>
+        </p>
+
+        <p>
+            WebSocket messages received:
+            <strong id="messageCount">0</strong>
+        </p>
+
+        <p>
+            Last updated:
+            <span id="lastUpdated">--</span>
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2 id="matchTitle">
+            Waiting for match...
+        </h2>
+
+        <p id="venue">--</p>
+
+        <p id="matchStatus">--</p>
+
+        <h3 id="battingTeam">--</h3>
+
+        <div id="score">0/0</div>
+
+        <p>
+            Overs: <strong id="overs">0.0</strong>
+            |
+            CRR: <strong id="runRate">0.00</strong>
+        </p>
+
+        <h3>Recent Balls</h3>
+
+        <div id="recentBalls"></div>
+
+        <h3>Latest Commentary</h3>
+
+        <p id="commentary">
+            Waiting for first delivery...
+        </p>
+
+        <p id="result"></p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Live JSON Response</h2>
+
+        <pre id="jsonResponse">Waiting for data...</pre>
+
+    </div>
+
+</div>
+
+<script>
+
+    let stompClient = null;
+    let subscription = null;
+    let messageCount = 0;
+
+    function setConnectionStatus(status, color) {
+
+        const element =
+            document.getElementById("connectionStatus");
+
+        element.textContent = status;
+        element.style.color = color;
+    }
+
+    function setConnected(connected) {
+
+        document.getElementById("connectBtn").disabled =
+            connected;
+
+        document.getElementById("disconnectBtn").disabled =
+            !connected;
+
+        document.getElementById("matchId").disabled =
+            connected;
+    }
+
+    function connect() {
+
+        const matchId =
+            Number(document.getElementById("matchId").value);
+
+        if (!Number.isInteger(matchId) || matchId < 1) {
+            alert("Enter a valid match ID");
+            return;
+        }
+
+        if (typeof SockJS === "undefined" ||
+            typeof Stomp === "undefined") {
+
+            setConnectionStatus(
+                "LIBRARIES FAILED TO LOAD",
+                "#dc3545"
+            );
+
+            return;
+        }
+
+        messageCount = 0;
+
+        document.getElementById("messageCount")
+            .textContent = "0";
+
+        setConnected(true);
+
+        setConnectionStatus(
+            "CONNECTING...",
+            "#e67700"
+        );
+
+        const socket = new SockJS("/ws");
+
+        const client = Stomp.over(socket);
+
+        stompClient = client;
+
+        client.debug = null;
+
+        client.connect({}, function () {
+
+            if (stompClient !== client) {
+                client.disconnect();
+                return;
+            }
+
+            setConnectionStatus(
+                "CONNECTED",
+                "#087f5b"
+            );
+
+            subscription = client.subscribe(
+
+                "/topic/match/" + matchId,
+
+                function (message) {
+
+                    const data = JSON.parse(message.body);
+
+                    messageCount++;
+
+                    document.getElementById("messageCount")
+                        .textContent = messageCount;
+
+                    updateScore(data);
+                }
+            );
+
+            fetch("/api/live-scores/match/" + matchId)
+
+                .then(response => {
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "HTTP " + response.status
+                        );
+                    }
+
+                    return response.json();
+                })
+
+                .then(data => {
+
+                    if (stompClient === client &&
+                        messageCount === 0) {
+
+                        updateScore(data);
+                    }
+                })
+
+                .catch(error => {
+
+                    console.error(error);
+
+                    document.getElementById("jsonResponse")
+                        .textContent =
+                        "Initial score request failed: " +
+                        error.message;
+                });
+
+        }, function (error) {
+
+            if (stompClient !== client) {
+                return;
+            }
+
+            console.error(error);
+
+            setConnectionStatus(
+                "CONNECTION FAILED",
+                "#dc3545"
+            );
+
+            stompClient = null;
+            subscription = null;
+
+            setConnected(false);
+        });
+    }
+
+    function disconnect() {
+
+        const client = stompClient;
+
+        stompClient = null;
+
+        if (client && client.connected) {
+
+            if (subscription) {
+                subscription.unsubscribe();
+            }
+
+            client.disconnect();
+        }
+
+        subscription = null;
+
+        setConnectionStatus(
+            "DISCONNECTED",
+            "#dc3545"
+        );
+
+        setConnected(false);
+    }
+
+    function updateScore(data) {
+
+        document.getElementById("matchTitle")
+            .textContent =
+            data.team1 + " vs " + data.team2;
+
+        document.getElementById("venue")
+            .textContent = data.venue || "--";
+
+        document.getElementById("matchStatus")
+            .textContent = data.status || "--";
+
+        document.getElementById("battingTeam")
+            .textContent = data.battingTeam || "--";
+
+        document.getElementById("score")
+            .textContent = data.score ||
+            (data.totalRuns + "/" + data.totalWickets);
+
+        document.getElementById("overs")
+            .textContent = data.overs || "0.0";
+
+        document.getElementById("runRate")
+            .textContent =
+            Number(data.currentRunRate || 0).toFixed(2);
+
+        document.getElementById("commentary")
+            .textContent =
+            data.latestCommentary ||
+            "Waiting for first delivery...";
+
+        document.getElementById("result")
+            .textContent = data.result || "";
+
+        document.getElementById("lastUpdated")
+            .textContent = new Date().toLocaleTimeString();
+
+        document.getElementById("jsonResponse")
+            .textContent = JSON.stringify(data, null, 4);
+
+        const recentBalls =
+            document.getElementById("recentBalls");
+
+        recentBalls.innerHTML = "";
+
+        (data.recentBalls || []).forEach(ball => {
+
+            const element =
+                document.createElement("div");
+
+            element.className = "ball";
+
+            element.textContent = ball.display;
+
+            element.title = ball.commentary || "";
+
+            if (ball.wicket) {
+
+                element.classList.add("wicket");
+
+            } else if (ball.display === "6") {
+
+                element.classList.add("six");
+
+            } else if (ball.display === "4") {
+
+                element.classList.add("four");
+            }
+
+            recentBalls.appendChild(element);
+        });
+    }
+
+</script>
+
+</body>
+</html>

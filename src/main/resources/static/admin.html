@@ -1,0 +1,1432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Krikbuzz Live</title>
+
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+
+<body>
+
+<div class="admin-layout" id="adminLayout" hidden>
+
+    <!-- ====================================== -->
+    <!-- SIDEBAR                                -->
+    <!-- ====================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>🏏 KRiKBUZZ</h2>
+            <p>ADMIN CONTROL PANEL</p>
+        </div>
+
+        <nav class="navigation">
+
+            <button type="button"
+                    class="nav-link active"
+                    data-section="dashboard">
+                📊 Dashboard
+            </button>
+
+            <button type="button"
+                    class="nav-link"
+                    data-section="teams">
+                👥 Teams
+            </button>
+
+            <button type="button"
+                    class="nav-link"
+                    data-section="players">
+                🏏 Players
+            </button>
+
+            <button type="button"
+                    class="nav-link"
+                    data-section="matches">
+                🏆 Matches
+            </button>
+
+            <button type="button"
+                    class="nav-link"
+                    data-section="innings">
+                📋 Innings
+            </button>
+
+            <button type="button"
+                    class="nav-link"
+                    data-section="scoring">
+                🔴 Live Scoring
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <a href="/">
+                View Live Website
+            </a>
+
+            <button type="button"
+                    id="logoutBtn"
+                    class="logout-btn">
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- ====================================== -->
+    <!-- MAIN CONTENT                           -->
+    <!-- ====================================== -->
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="pageTitle">Admin Dashboard</h1>
+                <p>Manage your cricket platform</p>
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="avatar">A</div>
+
+                <div>
+                    <strong id="adminName">
+                        Administrator
+                    </strong>
+                    <p>ADMIN</p>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- NOTIFICATION -->
+
+        <div id="notification"
+             class="notification"
+             role="status"
+             aria-live="polite"
+             hidden>
+        </div>
+
+        <!-- ====================================== -->
+        <!-- DASHBOARD                              -->
+        <!-- ====================================== -->
+
+        <section id="dashboard"
+                 class="page-section active">
+
+            <div class="welcome-banner">
+
+                <h2>Welcome to Krikbuzz Admin</h2>
+
+                <p>
+                    Manage teams, players, matches,
+                    innings and live cricket scores.
+                </p>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Teams</span>
+                    <h2 id="totalTeams">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Players</span>
+                    <h2 id="totalPlayers">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Matches</span>
+                    <h2 id="totalMatches">0</h2>
+                </div>
+
+                <div class="stat-card live-card">
+                    <span>Live Matches</span>
+                    <h2 id="liveMatches">0</h2>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <h2>Recent Matches</h2>
+
+                    <button type="button"
+                            id="refreshDashboard"
+                            class="btn btn-secondary">
+                        Refresh
+                    </button>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Match</th>
+                            <th>Format</th>
+                            <th>Venue</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="recentMatchesBody">
+
+                        <tr>
+                            <td colspan="5"
+                                class="empty-state">
+                                Loading matches...
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- TEAM MANAGEMENT                        -->
+        <!-- ====================================== -->
+
+        <section id="teams"
+                 class="page-section"
+                 hidden>
+
+            <div class="panel">
+
+                <h2>Add New Team</h2>
+
+                <form id="teamForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="teamName">
+                                Team Name
+                            </label>
+
+                            <input type="text"
+                                   id="teamName"
+                                   placeholder="Enter team name"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="teamShortName">
+                                Short Name
+                            </label>
+
+                            <input type="text"
+                                   id="teamShortName"
+                                   placeholder="Example: IND"
+                                   maxlength="10"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="teamCountry">
+                                Country
+                            </label>
+
+                            <input type="text"
+                                   id="teamCountry"
+                                   placeholder="Enter country"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Add Team
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Registered Teams</h2>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Team Name</th>
+                            <th>Short Name</th>
+                            <th>Country</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="teamsTableBody">
+
+                        <tr>
+                            <td colspan="5"
+                                class="empty-state">
+                                Loading teams...
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- PLAYER MANAGEMENT                      -->
+        <!-- ====================================== -->
+
+        <section id="players"
+                 class="page-section"
+                 hidden>
+
+            <div class="panel">
+
+                <h2>Add New Player</h2>
+
+                <form id="playerForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="playerName">
+                                Player Name
+                            </label>
+
+                            <input type="text"
+                                   id="playerName"
+                                   placeholder="Enter player name"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="playerTeam">
+                                Team
+                            </label>
+
+                            <select id="playerTeam" required>
+
+                                <option value="">
+                                    Select Team
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="playerRole">
+                                Player Role
+                            </label>
+
+                            <select id="playerRole" required>
+
+                                <option value="">
+                                    Select Role
+                                </option>
+
+                                <option value="BATSMAN">
+                                    Batsman
+                                </option>
+
+                                <option value="BOWLER">
+                                    Bowler
+                                </option>
+
+                                <option value="ALL_ROUNDER">
+                                    All Rounder
+                                </option>
+
+                                <option value="WICKET_KEEPER">
+                                    Wicket Keeper
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="playerBattingStyle">
+                                Batting Style
+                            </label>
+
+                            <select id="playerBattingStyle"
+                                    required>
+
+                                <option value="">
+                                    Select Batting Style
+                                </option>
+
+                                <option value="RIGHT_HAND_BAT">
+                                    Right Hand Bat
+                                </option>
+
+                                <option value="LEFT_HAND_BAT">
+                                    Left Hand Bat
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="playerBowlingStyle">
+                                Bowling Style
+                            </label>
+
+                            <select id="playerBowlingStyle">
+
+                                <option value="NONE">
+                                    None
+                                </option>
+
+                                <option value="RIGHT_ARM_FAST">
+                                    Right Arm Fast
+                                </option>
+
+                                <option value="LEFT_ARM_FAST">
+                                    Left Arm Fast
+                                </option>
+
+                                <option value="RIGHT_ARM_MEDIUM">
+                                    Right Arm Medium
+                                </option>
+
+                                <option value="LEFT_ARM_MEDIUM">
+                                    Left Arm Medium
+                                </option>
+
+                                <option value="OFF_SPIN">
+                                    Off Spin
+                                </option>
+
+                                <option value="LEG_SPIN">
+                                    Leg Spin
+                                </option>
+
+                                <option value="LEFT_ARM_ORTHODOX">
+                                    Left Arm Orthodox
+                                </option>
+
+                                <option value="LEFT_ARM_WRIST_SPIN">
+                                    Left Arm Wrist Spin
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Add Player
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <h2>Registered Players</h2>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Player Name</th>
+                            <th>Team</th>
+                            <th>Role</th>
+                            <th>Batting Style</th>
+                            <th>Bowling Style</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="playersTableBody">
+
+                        <tr>
+                            <td colspan="6"
+                                class="empty-state">
+                                Loading players...
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- MATCH MANAGEMENT                       -->
+        <!-- ====================================== -->
+
+        <section id="matches"
+                 class="page-section"
+                 hidden>
+
+            <div class="panel">
+
+                <h2>Create Match</h2>
+
+                <form id="matchForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="matchTeam1">
+                                Team 1
+                            </label>
+
+                            <select id="matchTeam1" required>
+
+                                <option value="">
+                                    Select Team 1
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="matchTeam2">
+                                Team 2
+                            </label>
+
+                            <select id="matchTeam2" required>
+
+                                <option value="">
+                                    Select Team 2
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="matchFormat">
+                                Match Format
+                            </label>
+
+                            <select id="matchFormat" required>
+
+                                <option value="T20">T20</option>
+                                <option value="ODI">ODI</option>
+                                <option value="TEST">TEST</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="matchVenue">
+                                Venue
+                            </label>
+
+                            <input type="text"
+                                   id="matchVenue"
+                                   placeholder="Enter match venue"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="matchDate">
+                                Match Date &amp; Time
+                            </label>
+
+                            <input type="datetime-local"
+                                   id="matchDate"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Create Match
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- TOSS MANAGEMENT -->
+
+            <div class="panel"
+                 id="tossPanel"
+                 hidden>
+
+                <h2>Record Toss</h2>
+
+                <form id="tossForm">
+
+                    <input type="hidden"
+                           id="tossMatchId">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="tossWinner">
+                                Toss Winner
+                            </label>
+
+                            <select id="tossWinner" required>
+
+                                <option value="">
+                                    Select Toss Winner
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="tossDecision">
+                                Decision
+                            </label>
+
+                            <select id="tossDecision" required>
+
+                                <option value="BAT">Bat</option>
+                                <option value="BOWL">Bowl</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <div class="action-buttons">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Save Toss
+                        </button>
+
+                        <button type="button"
+                                id="cancelToss"
+                                class="btn btn-secondary">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- REGISTERED MATCHES -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <h2>Registered Matches</h2>
+
+                    <button type="button"
+                            id="refreshMatches"
+                            class="btn btn-secondary">
+                        Refresh
+                    </button>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Match</th>
+                            <th>Format</th>
+                            <th>Venue</th>
+                            <th>Date &amp; Time</th>
+                            <th>Status</th>
+                            <th>Toss</th>
+                            <th>Winner</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="matchesTableBody">
+
+                        <tr>
+                            <td colspan="9"
+                                class="empty-state">
+                                Loading matches...
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- INNINGS MANAGEMENT                     -->
+        <!-- ====================================== -->
+
+        <section id="innings"
+                 class="page-section"
+                 hidden>
+
+            <div class="panel">
+
+                <h2>Create Innings</h2>
+
+                <form id="inningsForm">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="inningsMatch">
+                                Select Live Match
+                            </label>
+
+                            <select id="inningsMatch" required>
+
+                                <option value="">
+                                    Select Live Match
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="inningsNumber">
+                                Innings Number
+                            </label>
+
+                            <input type="number"
+                                   id="inningsNumber"
+                                   min="1"
+                                   max="4"
+                                   readonly>
+
+                        </div>
+
+                    </div>
+
+                    <!-- MATCH INFORMATION -->
+
+                    <div id="inningsMatchInfo"
+                         style="background: #f1f5f9;
+                                padding: 18px;
+                                border-radius: 8px;
+                                margin-bottom: 20px;"
+                         hidden>
+
+                        <h3 style="margin-bottom: 10px;">
+                            Match Information
+                        </h3>
+
+                        <p id="inningsVenue"></p>
+
+                        <p id="inningsToss"></p>
+
+                        <p id="inningsMatchStatus"></p>
+
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="inningsBattingTeam">
+                                Batting Team
+                            </label>
+
+                            <select id="inningsBattingTeam"
+                                    disabled>
+
+                                <option value="">
+                                    Batting Team
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="inningsBowlingTeam">
+                                Bowling Team
+                            </label>
+
+                            <select id="inningsBowlingTeam"
+                                    disabled>
+
+                                <option value="">
+                                    Bowling Team
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <p id="inningsMessage"
+                       style="color: #64748b;
+                              margin-bottom: 20px;"
+                       aria-live="polite">
+
+                        Select a live match to continue.
+
+                    </p>
+
+                    <button type="submit"
+                            id="createInningsBtn"
+                            class="btn btn-primary"
+                            disabled>
+
+                        Create Innings
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- REGISTERED INNINGS -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <h2>Registered Innings</h2>
+
+                    <button type="button"
+                            id="refreshInnings"
+                            class="btn btn-secondary">
+                        Refresh
+                    </button>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Match</th>
+                            <th>Innings</th>
+                            <th>Batting Team</th>
+                            <th>Bowling Team</th>
+                            <th>Score</th>
+                            <th>Overs</th>
+                            <th>Extras</th>
+                            <th>Run Rate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="inningsTableBody">
+
+                        <tr>
+                            <td colspan="11"
+                                class="empty-state">
+
+                                Select a live match
+                                to view innings.
+
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- LIVE SCORING MANAGEMENT                -->
+        <!-- ====================================== -->
+
+        <section id="scoring"
+                 class="page-section"
+                 hidden>
+
+            <div class="panel">
+
+                <h2>Live Scoring Control</h2>
+
+                <div id="scoringManagement">
+
+                    <!-- MATCH AND INNINGS SELECTION -->
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="scoringMatch">
+                                Select Live Match
+                            </label>
+
+                            <select id="scoringMatch">
+
+                                <option value="">
+                                    Select Live Match
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="scoringInnings">
+                                Select Active Innings
+                            </label>
+
+                            <select id="scoringInnings"
+                                    disabled>
+
+                                <option value="">
+                                    Select Innings
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="refreshScoring">
+                                Refresh Data
+                            </label>
+
+                            <button type="button"
+                                    id="refreshScoring"
+                                    class="btn btn-secondary">
+
+                                Refresh Live Scoring
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <p id="scoringMessage"
+                       style="color: #64748b;
+                              margin-bottom: 20px;"
+                       aria-live="polite">
+
+                        Select a live match to start scoring.
+
+                    </p>
+
+                    <!-- LIVE SCOREBOARD -->
+
+                    <div id="liveScoringBoard"
+                         class="scoring-board"
+                         hidden>
+
+                        <h3 id="scoringMatchTitle">
+                            Match Information
+                        </h3>
+
+                        <p id="scoringBattingTeam"
+                           class="score-meta">
+
+                            Batting Team
+
+                        </p>
+
+                        <div id="scoringScore"
+                             class="score-display">
+
+                            0/0 (0.0)
+
+                        </div>
+
+                        <div class="score-meta">
+
+                            Run Rate:
+
+                            <strong id="scoringRunRate">
+                                0.00
+                            </strong>
+
+                            &nbsp; | &nbsp;
+
+                            Extras:
+
+                            <strong id="scoringExtras">
+                                0
+                            </strong>
+
+                            &nbsp; | &nbsp;
+
+                            Next Ball:
+
+                            <strong id="scoringNextBall">
+                                0.1
+                            </strong>
+
+                        </div>
+
+                        <p id="scoringTarget"
+                           class="score-meta"
+                           style="margin-top: 12px;"
+                           hidden>
+                        </p>
+
+                        <p id="scoringStatus"
+                           class="score-meta"
+                           style="margin-top: 8px;">
+                        </p>
+
+                    </div>
+
+                    <!-- RECORD DELIVERY FORM -->
+
+                    <form id="scoringForm" hidden>
+
+                        <h2>Record Delivery</h2>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label for="scoringBatsman">
+                                    Select Batsman
+                                </label>
+
+                                <select id="scoringBatsman"
+                                        required>
+
+                                    <option value="">
+                                        Select Batsman
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="scoringBowler">
+                                    Select Bowler
+                                </label>
+
+                                <select id="scoringBowler"
+                                        required>
+
+                                    <option value="">
+                                        Select Bowler
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- RUN SELECTION -->
+
+                        <h3>Batsman Runs</h3>
+
+                        <input type="hidden"
+                               id="scoringRuns"
+                               value="0">
+
+                        <div class="run-buttons">
+
+                            <button type="button"
+                                    class="run-btn selected"
+                                    data-runs="0"
+                                    aria-pressed="true">
+                                0
+                            </button>
+
+                            <button type="button"
+                                    class="run-btn"
+                                    data-runs="1"
+                                    aria-pressed="false">
+                                1
+                            </button>
+
+                            <button type="button"
+                                    class="run-btn"
+                                    data-runs="2"
+                                    aria-pressed="false">
+                                2
+                            </button>
+
+                            <button type="button"
+                                    class="run-btn"
+                                    data-runs="3"
+                                    aria-pressed="false">
+                                3
+                            </button>
+
+                            <button type="button"
+                                    class="run-btn boundary"
+                                    data-runs="4"
+                                    aria-pressed="false">
+                                4
+                            </button>
+
+                            <button type="button"
+                                    class="run-btn"
+                                    data-runs="5"
+                                    aria-pressed="false">
+                                5
+                            </button>
+
+                            <button type="button"
+                                    class="run-btn six"
+                                    data-runs="6"
+                                    aria-pressed="false">
+                                6
+                            </button>
+
+                        </div>
+
+                        <!-- EXTRAS -->
+
+                        <h3 style="margin-bottom: 15px;">
+                            Extras
+                        </h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label for="scoringExtraType">
+                                    Extra Type
+                                </label>
+
+                                <select id="scoringExtraType">
+
+                                    <option value="NONE">
+                                        No Extra
+                                    </option>
+
+                                    <option value="WIDE">
+                                        Wide
+                                    </option>
+
+                                    <option value="NO_BALL">
+                                        No Ball
+                                    </option>
+
+                                    <option value="BYE">
+                                        Bye
+                                    </option>
+
+                                    <option value="LEG_BYE">
+                                        Leg Bye
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="scoringExtraRuns">
+                                    Extra Runs
+                                </label>
+
+                                <input type="number"
+                                       id="scoringExtraRuns"
+                                       min="0"
+                                       step="1"
+                                       value="0"
+                                       disabled>
+
+                            </div>
+
+                        </div>
+
+                        <!-- WICKET SELECTION -->
+
+                        <h3 style="margin-bottom: 15px;">
+                            Wicket
+                        </h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label for="scoringWicket">
+                                    Is Wicket?
+                                </label>
+
+                                <select id="scoringWicket">
+
+                                    <option value="false">
+                                        No Wicket
+                                    </option>
+
+                                    <option value="true">
+                                        Wicket
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group"
+                                 id="scoringWicketTypeGroup"
+                                 hidden>
+
+                                <label for="scoringWicketType">
+                                    Dismissal Type
+                                </label>
+
+                                <select id="scoringWicketType">
+
+                                    <option value="">
+                                        Select Dismissal
+                                    </option>
+
+                                    <option value="BOWLED">
+                                        Bowled
+                                    </option>
+
+                                    <option value="CAUGHT">
+                                        Caught
+                                    </option>
+
+                                    <option value="LBW">
+                                        LBW
+                                    </option>
+
+                                    <option value="RUN_OUT">
+                                        Run Out
+                                    </option>
+
+                                    <option value="STUMPED">
+                                        Stumped
+                                    </option>
+
+                                    <option value="HIT_WICKET">
+                                        Hit Wicket
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <!-- COMMENTARY -->
+
+                        <div class="form-group"
+                             style="margin-bottom: 20px;">
+
+                            <label for="scoringCommentary">
+                                Ball Commentary
+                            </label>
+
+                            <textarea id="scoringCommentary"
+                                      rows="3"
+                                      placeholder="Enter ball commentary..."></textarea>
+
+                        </div>
+
+                        <!-- DELIVERY PREVIEW -->
+
+                        <div id="scoringDeliveryPreview"
+                             style="padding: 15px;
+                                    background: #f1f5f9;
+                                    border-radius: 8px;
+                                    margin-bottom: 20px;"
+                             aria-live="polite">
+
+                            Selected Delivery: 0 Runs
+
+                        </div>
+
+                        <!-- SUBMIT AND RESET -->
+
+                        <div class="action-buttons">
+
+                            <button type="submit"
+                                    id="submitDeliveryBtn"
+                                    class="btn btn-primary"
+                                    disabled>
+
+                                Submit Delivery
+
+                            </button>
+
+                            <button type="button"
+                                    id="resetDeliveryBtn"
+                                    class="btn btn-secondary">
+
+                                Reset Delivery
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <!-- RECENT DELIVERIES -->
+
+                    <div id="scoringHistory"
+                         style="margin-top: 30px;"
+                         hidden>
+
+                        <h2>Recent Deliveries</h2>
+
+                        <div id="scoringRecentBalls"
+                             class="recent-balls">
+                        </div>
+
+                        <div class="table-wrapper"
+                             style="margin-top: 20px;">
+
+                            <table>
+
+                                <thead>
+
+                                <tr>
+                                    <th>Ball</th>
+                                    <th>Batsman</th>
+                                    <th>Bowler</th>
+                                    <th>Runs</th>
+                                    <th>Extras</th>
+                                    <th>Wicket</th>
+                                    <th>Commentary</th>
+                                </tr>
+
+                                </thead>
+
+                                <tbody id="scoringBallsTableBody">
+
+                                <tr>
+
+                                    <td colspan="7"
+                                        class="empty-state">
+
+                                        No deliveries recorded yet.
+
+                                    </td>
+
+                                </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ====================================== -->
+        <!-- FOOTER                                 -->
+        <!-- ====================================== -->
+
+        <footer class="footer">
+
+            Krikbuzz Live &copy; 2026 |
+            Admin Control Panel
+
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- ADMIN JAVASCRIPT -->
+
+<script src="/js/admin.js"></script>
+<script src="/js/simulation.js"></script>
+
+</body>
+
+</html>
