@@ -6,6 +6,21 @@ import jakarta.persistence.*;
 @Table(name = "balls")
 public class Ball {
 
+    @jakarta.persistence.Column(name = "recorded_at_epoch_ms")
+    private Long recordedAtEpochMs;
+
+    @jakarta.persistence.PrePersist
+    public void stampRecordedAt() {
+        if (recordedAtEpochMs == null) {
+            recordedAtEpochMs = System.currentTimeMillis();
+        }
+    }
+
+    public Long getRecordedAtEpochMs() {
+        return recordedAtEpochMs;
+    }
+
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

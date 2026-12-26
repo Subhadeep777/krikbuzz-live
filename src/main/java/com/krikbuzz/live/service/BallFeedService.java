@@ -175,7 +175,8 @@ public class BallFeedService {
                 ball.isWicket(),
                 ball.getWicketType(),
                 ball.getCommentary(),
-                commentarySource
+                commentarySource,
+                ball.getRecordedAtEpochMs()
         );
     }
 
@@ -200,6 +201,7 @@ public class BallFeedService {
             boolean wicket,
             String wicketType,
             String commentary,
-            String commentarySource
+            String commentarySource,
+            Long recordedAtEpochMs
     ) {}
 }

@@ -36,7 +36,13 @@ public class ContestApiController {
     // HEALTH CHECK
 
     @GetMapping("/health")
-    public Map<String, String> health() {
+    public Map<String, String> health(
+            jakarta.servlet.http.HttpServletResponse response) {
+
+        response.setHeader(
+                "X-Server-Epoch-Millis",
+                Long.toString(System.currentTimeMillis())
+        );
 
         return Map.of("status", "ok");
     }
